@@ -1,0 +1,103 @@
+
+import {Component,OnInit} from '@angular/core';
+import { DatePipe,NgFor } from '@angular/common'; 
+import { BrowserModule } from '@angular/platform-browser';
+import { FormsModule } from '@angular/forms';
+import {bootstrapApplication} from '@angular/platform-browser';
+
+export interface Appointment {
+  id:number,
+  title:string,
+  date:Date
+}
+
+@Component({
+  imports:[DatePipe,NgFor,FormsModule ],
+  selector: 'app-appointment-list',
+  standalone: true,
+  template: ` 
+  <div class="container">
+    <div class="card mt-3">
+      <div class="row">
+      <div class="col">
+        <h2 class="text-center">Create New Appointment</h2>
+      </div>
+      </div>
+      <div class="row mt-3">
+        <div class="col-md-6">
+  <input class="form-control"  [(ngModel)]="newappointmentTitle" placeholder="Insert Appointment Title">
+        </div>
+        <div class="col-md-4">  
+          <input class="form-control" [(ngModel)]="newappointmentDate" type="date" >
+        </div>
+        <div class="col-md-2">
+          <button class="btn btn-primary w-100" (click)="addNew()">New</button> 
+        </div>
+        
+      </div>
+    </div>
+    <h2 class="text-center mt-5">Appointments</h2>
+     <ul class="list-group mt-3">
+    <li class="list-group-item d-flex justify-content-between align-items-center" *ngFor="let appointment of appointments;index as i">{{appointment.title}} {{appointment.date | date:'dd.MM.yyyy' }}
+    <button class="btn btn-danger" (click)="deleteApt(i)">Delete</button></li>
+ </ul>{{appointments.length}}
+  </div>
+  
+  
+  
+
+  
+ 
+  
+  
+  `,
+})
+
+export class AppointmentListComponent implements OnInit{
+  appointments:Appointment[]=[]
+  newappointmentTitle:string=""
+  newappointmentDate:Date=new Date()
+  
+  ngOnInit():void{
+    let savedAppointments = localStorage.getItem("appointments")
+    this.appointments = savedAppointments ? JSON.parse(savedAppointments) : [] 
+ 
+     const cssUrl =
+      'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css';
+    if (!document.querySelector(`link[href="${cssUrl}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = cssUrl;
+      link.integrity =
+        'sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX';
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+  }}
+  
+  
+  addNew(){ 
+   const newAppointment:Appointment={id:Date.now(),title:this.newappointmentTitle,date:this.newappointmentDate}
+  this.appointments.push(newAppointment)
+  this.newappointmentDate=new Date()
+    this.newappointmentTitle=""  
+
+     localStorage.setItem("appointments", JSON.stringify(this.appointments))
+  }
+
+ deleteApt(index:number){
+   this.appointments.splice(index,1)
+   localStorage.setItem("appointments", JSON.stringify(this.appointments))
+ }
+}
+
+@Component({
+  imports:[AppointmentListComponent],
+  selector: 'app-root',
+  template: `<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"></script> <app-appointment-list></app-appointment-list>`,
+})
+export class Playground {}
+
+bootstrapApplication(Playground);
+
+
+
